@@ -2,24 +2,30 @@
 run_ingestion.py
 ============================================================
 Single command-line entrypoint that runs the entire ingestion
-pipeline end to end: scrape → clean → chunk → embed → store.
+pipeline end to end: scrape -> clean -> chunk -> embed -> store.
 
 WHEN TO RUN THIS:
   - Once now, to build the initial knowledge base
   - Any time you update content on goitom-portfolio.netlify.app
-    (new project, updated skills, etc.) — re-run this to refresh
-    the chatbot's knowledge (this is the "re-indexing" workflow
-    referenced in Step 8)
+  - Automatically, on every Render deploy (see render start command)
 
-USAGE:
-    python ingestion/run_ingestion.py
+USAGE (from project root):
+    python -m ingestion.run_ingestion
+
+NOTE: uses RELATIVE imports (".scraper" not "scraper") because
+this file is invoked as a package module (python -m
+ingestion.run_ingestion) in production on Render, not as a
+standalone script. Sibling imports without the dot only work
+when a file is run directly (python ingestion/scraper.py) --
+they break under -m invocation. This bit us in the first Render
+deploy attempt.
 ============================================================
 """
 
-from scraper import fetch_portfolio_html, PORTFOLIO_URL
-from cleaner import clean_portfolio_html
-from chunker import chunk_sections
-from embedder import build_vector_store
+from .scraper import fetch_portfolio_html, PORTFOLIO_URL
+from .cleaner import clean_portfolio_html
+from .chunker import chunk_sections
+from .embedder import build_vector_store
 
 
 def run_full_ingestion():
